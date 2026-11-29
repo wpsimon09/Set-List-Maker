@@ -28,7 +28,9 @@
   <title>Set List Maker · Enter password</title>
 </svelte:head>
 
-<main class="hell relative min-h-dvh flex items-center justify-center p-4 overflow-hidden">
+<main
+  class="hell relative min-h-dvh flex items-center justify-center p-4 overflow-hidden"
+>
   <div class="embers" aria-hidden="true">
     {#each embers as e, i (i)}
       <span
@@ -50,7 +52,7 @@
   >
     <div class="flex items-center gap-2">
       <img alt="" src={pentagram} class="sigil w-6 h-6" />
-      <h1 class="text-xl font-semibold tracking-wide">Set List Maker</h1>
+      <h1 class="text-xl font-semibold tracking-wide">Hellbvnd`s set list</h1>
     </div>
 
     <label class="flex flex-col gap-1">
@@ -68,7 +70,9 @@
     </label>
 
     {#if form?.incorrect}
-      <p role="alert" class="text-sm text-red-400">Wrong password. Try again.</p>
+      <p role="alert" class="text-sm text-red-400">
+        Wrong password. Try again.
+      </p>
     {/if}
 
     <button
@@ -82,8 +86,11 @@
 
 <style>
   .hell {
-    background:
-      radial-gradient(ellipse 120% 60% at 50% 110%, #7f1d1d 0%, transparent 70%),
+    background: radial-gradient(
+        ellipse 120% 60% at 50% 110%,
+        #7f1d1d 0%,
+        transparent 70%
+      ),
       radial-gradient(ellipse at 50% 0%, #1a0505 0%, #050000 70%);
     background-color: #050000;
   }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { fade, scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { goto, invalidateAll, onNavigate } from "$app/navigation";
@@ -20,6 +20,11 @@
   // The set list whose overview is open. Its tile drops its
   // view-transition-name so only the dialog carries it (names must be unique).
   let openId = $derived(page.params.id ? Number(page.params.id) : null);
+
+  // The set list morphing between tile and dialog during a view transition.
+  // Only that tile is named; named elements are lifted above the root
+  // snapshot, so naming every tile would paint them over the backdrop.
+  let morphId = $state<number | null>(null);
 
   let upcoming = $derived(
     data.setLists
@@ -43,12 +48,23 @@
     if (!document.startViewTransition) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    return new Promise((resolve) => {
-      document.startViewTransition(async () => {
-        resolve();
-        await navigation.complete;
+    const toId = navigation.to?.params?.id;
+    const fromId = navigation.from?.params?.id;
+    const id = toId && !fromId ? toId : fromId && !toId ? fromId : null;
+
+    return (async () => {
+      morphId = id ? Number(id) : null;
+      // Make sure the tile carries its name before the old state is captured.
+      await tick();
+
+      await new Promise<void>((resolve) => {
+        const transition = document.startViewTransition(async () => {
+          resolve();
+          await navigation.complete;
+        });
+        transition.finished.finally(() => (morphId = null));
       });
-    });
+    })();
   });
 
   async function deleteSetList(setList: SetListSummary) {
@@ -87,9 +103,9 @@
     class="relative rounded-xl bg-zinc-800 text-white border border-white/10 hover:border-white/40 duration-100"
     class:opacity-80={isPast}
     class:grayscale={isPast}
-    style:view-transition-name={openId === setList.id
-      ? "none"
-      : `setlist-${setList.id}`}
+    style:view-transition-name={morphId === setList.id && openId !== setList.id
+      ? `setlist-${setList.id}`
+      : "none"}
     style:view-transition-class="setlist"
   >
     <a
